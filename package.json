@@ -1,0 +1,22 @@
+{
+  "name": "utsav-live",
+  "version": "0.1.0",
+  "description": "Multi-camera live streaming studio for events: phones as cameras over Wi-Fi, a director console with switching, effects and a soundboard, straight to YouTube.",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4",
+    "selfsigned": "^2.4.1",
+    "ws": "^8.18.0"
+  },
+  "optionalDependencies": {
+    "ffmpeg-static": "^5.2.0"
+  },
+  "license": "MIT"
+}

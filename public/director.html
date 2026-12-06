@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Utsav Live · Director</title>
+  <link rel="stylesheet" href="/css/director.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">🪔 Utsav <b>Live</b></div>
+    <button id="addCamBtn" class="ghost">📱 Add a camera</button>
+    <div id="serverState" class="pill">Connecting…</div>
+    <div class="spacer"></div>
+    <div id="liveStatus" class="live-status">Off air</div>
+    <button id="goLiveBtn" class="golive">Go Live</button>
+  </header>
+
+  <main class="studio">
+    <section class="stage">
+      <div class="program-wrap">
+        <canvas id="program" width="1920" height="1080"></canvas>
+        <div class="pgm-label">PROGRAM</div>
+        <div id="startOverlay" class="start-overlay"><button id="startBtn">Click to start the studio</button></div>
+      </div>
+
+      <div class="switcher">
+        <div class="group" id="transitions">
+          <span class="lbl">Transition</span>
+          <button data-tr="cut" class="on">Cut</button>
+          <button data-tr="fade">Fade</button>
+          <button data-tr="dip">Dip</button>
+          <button data-tr="flash">Flash</button>
+          <button data-tr="wipe">Wipe</button>
+          <select id="trMs" title="Transition length">
+            <option value="300">0.3s</option><option value="600" selected>0.6s</option><option value="1000">1s</option><option value="1800">1.8s</option>
+          </select>
+        </div>
+        <div class="group" id="layouts">
+          <span class="lbl">Layout</span>
+          <button data-layout="full" class="on">Full</button>
+          <button data-layout="pip">Picture-in-picture</button>
+          <button data-layout="split">Split</button>
+        </div>
+        <div class="group" id="looks">
+          <span class="lbl">Look</span>
+          <button data-look="none" class="on">Natural</button>
+          <button data-look="warm">Warm</button>
+          <button data-look="vivid">Vivid</button>
+          <button data-look="dreamy">Dreamy</button>
+          <button data-look="bw">B&amp;W</button>
+          <button data-look="sepia">Vintage</button>
+        </div>
+        <button id="takeBtn" class="take" title="Space">TAKE ▶</button>
+      </div>
+
+      <div id="sources" class="sources"></div>
+      <p class="hint">Click a source to put it live. <b>Cue</b> marks it next (green on the phone), then <kbd>Space</kbd> takes it. <b>PiP</b> picks the second camera for picture-in-picture / split.</p>
+    </section>
+
+    <aside class="side">
+      <nav class="tabs">
+        <button data-tab="moments" class="on">Moments</button>
+        <button data-tab="effects">Effects</button>
+        <button data-tab="graphics">Graphics</button>
+        <button data-tab="audio">Audio</button>
+      </nav>
+
+      <div class="tab on" data-panel="moments">
+        <div id="presets" class="preset-grid"></div>
+        <label class="field">Event title (used by “Grand entry”)
+          <input id="eventTitle" data-store="eventTitle" value="Shubh Griha Pravesh">
+        </label>
+      </div>
+
+      <div class="tab" data-panel="effects">
+        <h3>Effects</h3>
+        <div class="fx-grid">
+          <button data-fx="petals">🌼 Flower petals</button>
+          <button data-fx="akshat">🌾 Akshat (rice)</button>
+          <button data-fx="confetti">🎊 Confetti</button>
+          <button data-fx="fireworks">🎆 Fireworks</button>
+          <button data-fx="balloons">🎈 Balloons</button>
+          <button data-fx="hearts">💖 Hearts</button>
+          <button data-fx="sparkles">✨ Sparkles</button>
+          <button id="clearFx" class="danger">✖ Clear <kbd>Esc</kbd></button>
+        </div>
+        <h3>Big text</h3>
+        <div class="row">
+          <input id="popText" list="quickTexts" placeholder="Type or pick a message">
+          <datalist id="quickTexts"></datalist>
+          <button id="popBtn">Show</button>
+        </div>
+        <div id="quickTextBtns" class="chips"></div>
+      </div>
+
+      <div class="tab" data-panel="graphics">
+        <h3>Decorations</h3>
+        <div class="toggles">
+          <label><input type="checkbox" data-ov="toran"> Toran (mango leaves &amp; marigolds)</label>
+          <label><input type="checkbox" data-ov="rangoli"> Rangoli corners</label>
+          <label><input type="checkbox" data-ov="diyas"> Row of diyas</label>
+          <label><input type="checkbox" data-ov="vignette"> Soft vignette</label>
+          <label><input type="checkbox" data-ov="live" checked> LIVE badge while streaming</label>
+          <label><input type="checkbox" data-ov="clock"> Clock</label>
+        </div>
+        <h3>Name strip (lower third)</h3>
+        <input id="lt1" data-store="lt1" placeholder="e.g. Ganesh Puja">
+        <input id="lt2" data-store="lt2" placeholder="e.g. Performed by Pandit Sharma ji">
+        <label class="switch"><input type="checkbox" data-ov="lowerThird"> Show name strip</label>
+        <h3>Scrolling ticker</h3>
+        <input id="ticker" data-store="ticker" placeholder="e.g. Welcome to our new home! Lunch will be served after the puja.">
+        <label class="switch"><input type="checkbox" data-ov="ticker"> Show ticker</label>
+        <h3>Corner title</h3>
+        <input id="watermark" data-store="watermark" placeholder="e.g. The Sharma Family · Griha Pravesh 2026">
+        <label class="switch"><input type="checkbox" data-ov="watermark"> Show corner title</label>
+        <h3>Title card</h3>
+        <input id="slateTitle" data-store="slateTitle" value="Shubh Griha Pravesh">
+        <input id="slateSub" data-store="slateSub" value="The stream will begin shortly">
+        <h3>Picture source</h3>
+        <label class="file">🖼 Add a photo or invitation card<input type="file" id="imageFile" accept="image/*" hidden></label>
+      </div>
+
+      <div class="tab" data-panel="audio">
+        <h3>What you hear on this laptop</h3>
+        <select id="monitor">
+          <option value="sfx" selected>Soundboard only (safe with speakers)</option>
+          <option value="program">Full program mix (use headphones!)</option>
+          <option value="off">Nothing</option>
+        </select>
+        <h3>Camera microphones</h3>
+        <select id="audioMode">
+          <option value="follow" selected>Audio follows the live camera</option>
+          <option value="mix">Mix all cameras (use the sliders on each tile)</option>
+        </select>
+        <label class="field">Camera mics volume <input type="range" id="camBusVol" min="0" max="2" step="0.01" value="1"></label>
+        <label class="field">Soundboard volume <input type="range" id="sfxVol" min="0" max="1.5" step="0.01" value="0.9"></label>
+        <h3>Program level</h3>
+        <div class="meter big"><i id="pgmMeter"></i></div>
+      </div>
+    </aside>
+  </main>
+
+  <section class="soundboard">
+    <div class="sb-head">
+      <h2>Soundboard</h2>
+      <label class="file small">＋ Add your own sound<input type="file" id="soundFile" accept="audio/*" multiple hidden></label>
+      <button id="stopAll" class="danger small">■ Stop all</button>
+    </div>
+    <div id="pads" class="pads"></div>
+  </section>
+
+  <dialog id="streamDialog">
+    <form method="dialog" id="streamForm">
+      <h2>Go live</h2>
+      <label class="field">Destination
+        <select id="dest">
+          <option value="rtmp://a.rtmp.youtube.com/live2">YouTube</option>
+          <option value="custom">Other (custom RTMP server)</option>
+          <option value="none">Don't stream, only record</option>
+        </select>
+      </label>
+      <label class="field hidden" id="customServerRow">RTMP server URL
+        <input id="customServer" placeholder="rtmp://live.example.com/app">
+      </label>
+      <label class="field" id="keyRow">Stream key <small>(YouTube Studio → Go live → Stream)</small>
+        <input id="streamKey" type="password" autocomplete="off" placeholder="xxxx-xxxx-xxxx-xxxx-xxxx">
+      </label>
+      <label class="check"><input type="checkbox" id="rememberKey"> Remember key on this laptop</label>
+      <label class="field">Quality
+        <select id="quality">
+          <option value="1920x1080@30:6000" selected>1080p · 30 fps · 6 Mbps (recommended)</option>
+          <option value="1920x1080@60:9000">1080p · 60 fps · 9 Mbps (needs 15+ Mbps upload)</option>
+          <option value="2560x1440@30:12000">1440p · 30 fps · 12 Mbps (needs 20+ Mbps upload)</option>
+          <option value="1280x720@30:4000">720p · 30 fps · 4 Mbps (slower internet)</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="record" checked> Also save a recording on this laptop</label>
+      <p id="streamError" class="error"></p>
+      <div class="actions">
+        <button value="cancel" class="ghost">Cancel</button>
+        <button id="startStream" value="default" class="golive">Start streaming</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="camDialog">
+    <form method="dialog">
+      <h2>Add a camera</h2>
+      <ol>
+        <li>Connect the phone to the <b>same Wi-Fi</b> as this laptop.</li>
+        <li>Scan this code with the phone camera (or type the link).</li>
+        <li>If a security warning appears, tap <b>Advanced → Proceed</b> (it's your own laptop).</li>
+        <li>Name the camera, pick the lens, tap <b>Start camera</b>.</li>
+      </ol>
+      <div class="qr" id="qr"></div>
+      <p class="url" id="camUrl"></p>
+      <div class="actions"><button class="golive">Done</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast"></div>
+  <script type="module" src="/js/director/main.js"></script>
+</body>
+</html>

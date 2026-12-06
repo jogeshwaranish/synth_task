@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#120b06">
+  <title>Utsav Live · Camera</title>
+  <link rel="stylesheet" href="/css/camera.css">
+</head>
+<body>
+  <div id="tally" class="tally off"></div>
+  <video id="preview" autoplay playsinline muted></video>
+
+  <div id="badge" class="badge">Not connected</div>
+
+  <form id="setup" class="panel">
+    <h1>Utsav Live <span>Camera</span></h1>
+    <label>Camera name
+      <input id="name" maxlength="40" placeholder="e.g. Puja room, Entrance, Wide">
+    </label>
+    <label>Lens
+      <select id="device"></select>
+    </label>
+    <label>Quality
+      <select id="quality">
+        <option value="1920x1080@30" selected>1080p · 30 fps (recommended)</option>
+        <option value="1920x1080@60">1080p · 60 fps</option>
+        <option value="1280x720@30">720p · 30 fps (weaker Wi-Fi)</option>
+        <option value="3840x2160@30">4K · 30 fps (strong Wi-Fi, newer phones)</option>
+      </select>
+    </label>
+    <label class="row"><input type="checkbox" id="mic" checked> Send microphone audio</label>
+    <label class="row"><input type="checkbox" id="cleanup"> Voice cleanup (noise suppression; off sounds more natural for music &amp; puja)</label>
+    <button type="submit" id="go">Start camera</button>
+    <p class="hint">Keep this screen open. The border turns <b class="red">red</b> when this camera is live and <b class="green">green</b> when it's next.</p>
+  </form>
+
+  <div id="controls" class="controls hidden">
+    <button id="flip" title="Switch lens">⟲ Lens</button>
+    <button id="muteBtn" title="Mute mic">🎤 On</button>
+    <button id="settings" title="Settings">⚙</button>
+  </div>
+
+  <script type="module" src="/js/camera.js"></script>
+</body>
+</html>

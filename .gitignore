@@ -1,0 +1,7 @@
+node_modules/
+.cert/
+recordings/
+sounds/
+.env
+*.log
+.DS_Store
