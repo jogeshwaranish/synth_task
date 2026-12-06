@@ -82,8 +82,16 @@ function tuneSender(sender) {
   if (!p.encodings || !p.encodings.length) p.encodings = [{}];
   p.encodings[0].maxBitrate = maxBitrate(qualitySpec());
   p.encodings[0].maxFramerate = qualitySpec().fps;
+  // Safari rejects the whole call if it dislikes degradationPreference, so
+  // retry without it rather than silently losing the bitrate setting.
   p.degradationPreference = 'maintain-resolution';
-  sender.setParameters(p).catch(() => {});
+  sender.setParameters(p).catch(() => {
+    const q = sender.getParameters();
+    if (!q.encodings || !q.encodings.length) return;
+    q.encodings[0].maxBitrate = maxBitrate(qualitySpec());
+    q.encodings[0].maxFramerate = qualitySpec().fps;
+    sender.setParameters(q).catch(() => {});
+  });
 }
 
 async function connectToDirector() {
@@ -138,10 +146,12 @@ async function start() {
   store.setItem('utsav.camName', $('name').value);
   store.setItem('utsav.quality', $('quality').value);
   store.setItem('utsav.device', $('device').value);
+  // Release the current camera first: iPhones (and many Androids) can't open a
+  // second camera while one is running, so getUserMedia would fail or freeze.
+  stream?.getTracks().forEach((t) => t.stop());
   const fresh = await getMedia();
   // Swap tracks in place if we're already connected, otherwise (re)negotiate.
   const senders = pc?.getSenders() || [];
-  stream?.getTracks().forEach((t) => t.stop());
   stream = fresh;
   $('preview').srcObject = stream;
   $('preview').style.transform = facing === 'user' ? 'scaleX(-1)' : '';
